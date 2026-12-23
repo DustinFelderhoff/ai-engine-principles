@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Seven Engine Principles for AI Agents</title>
+<style>
+:root{--ink:#1d1d1b;--muted:#55554f;--bg:#faf7f0;--card:#fff;--line:#d9d3c4;--accent:#1f5f3a;--warn:#7a4a00}
+*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:#0b4f8a}a:focus,button:focus{outline:3px solid #0b4f8a;outline-offset:2px}
+header,main,footer{max-width:960px;margin:0 auto;padding:1.2rem}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .6rem}h2{font-size:1.3rem;margin:0 0 .4rem;color:var(--accent)}
+.lead{color:var(--muted);font-size:1.1rem}
+.rule{background:#fff6dc;border-left:6px solid var(--warn);padding:.8rem 1rem;margin:1rem 0}
+nav ol{columns:2;margin:.5rem 0 1.2rem;padding-left:1.3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.num{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:2rem;height:2rem;text-align:center;line-height:2rem;margin-right:.5rem;font-weight:700}
+.check{margin:.6rem 0 0;color:var(--muted);font-size:.95rem}.check b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}th{background:#efe9d9}
+.wrap{overflow-x:auto}
+@media(max-width:640px){nav ol{columns:1}}
+</style></head>
+<body>
+<header>
+<h1>The Seven Engine Principles</h1>
+<p class="lead">Operating principles for building AI agents and agent projects. Independent of any one client or codebase.</p>
+<div class="rule"><strong>The rule over all seven:</strong> a principle counts as holding only when a deterministic check passes. Report failing check IDs instead of claiming success, and name the command, exit status or file behind every claim.</div>
+<nav aria-label="Principles"><ol>
+<li><a href="#p1">Progressive Disclosure</a></li><li><a href="#p2">Artifact-Gated State Machines</a></li><li><a href="#p3">Separation of Concerns and Least Privilege</a></li><li><a href="#p4">Heterogeneous Model Routing</a></li><li><a href="#p5">Adaptive Granularity</a></li><li><a href="#p6">Closed-Loop Reflexion</a></li><li><a href="#p7">Empirical Evaluation and A/B Telemetry</a></li>
+</ol></nav>
+</header>
+<main>
+<section class="card" id="p1"><h2><span class="num">1</span>Progressive Disclosure (Context Economy)</h2>
+<p>Always-on steering carries only the minimum. Detailed workflows live in <code>SKILL.md</code> bodies loaded on demand, and deeper material sits one level deep in <code>references/</code>. Pass compact artifacts between stages, never raw transcripts. Split long skills instead of stuffing them.</p>
+<p class="check"><b>Check:</b> the always-on file stays short; each agent loads only the files it needs.</p></section>
+
+<section class="card" id="p2"><h2><span class="num">2</span>Artifact-Gated State Machines</h2>
+<p>State lives on disk (<code>STATE.md</code> plus artifacts), not in chat history. A stage is done only when its canonical artifact and every detail file exist. Disk wins on conflict. Resume at the recorded point and never re-run a finished artifact.</p>
+<p class="check"><b>Check:</b> a gate command that fails when the artifact is missing or malformed.</p></section>
+
+<section class="card" id="p3"><h2><span class="num">3</span>Separation of Concerns and Least Privilege</h2>
+<p>Planning, research, generation and critique are separate roles; no agent grades its own homework. Use ordered permissions: deny <code>edit "*"</code>, <code>shell "*"</code> and <code>subagent "*"</code> first, then allow only the folders and commands that agent owns. Prove the boundary with a probe, never by inspection.</p>
+<p class="check"><b>Check:</b> a probe that attempts an out-of-scope write and must be refused.</p></section>
+
+<section class="card" id="p4"><h2><span class="num">4</span>Heterogeneous Model Routing</h2>
+<p>Match model capability and cost to task type: free or cheap models for atomic research, parsing, simulation and checks; paid models for synthesis and writing. Routing lives in agent frontmatter or <code>opencode.json</code>, never in habit. Only a capability failure justifies escalation; record rate-limit fallbacks.</p>
+<p class="check"><b>Check:</b> every agent declares its model class; escalations and fallbacks are logged.</p></section>
+
+<section class="card" id="p5"><h2><span class="num">5</span>Adaptive Granularity (Right-Sized Decomposition)</h2>
+<p>Split a task only when the pieces are independently checkable. Each atom answers one question, writes one file and has a check that can fail. Use 2 to 5 atoms at most. Trial coarse against fine blind on the same inputs, score it, and ban a hurtful split with its named failure.</p>
+<p class="check"><b>Check:</b> each atom has a failing-capable check; splits are justified by a trial.</p></section>
+
+<section class="card" id="p6"><h2><span class="num">6</span>Closed-Loop Reflexion and Skill Evolution</h2>
+<p>Turn post-run verdicts and measured deltas into durable memory and owning skills. Everything is append-only: never rewrite rules; add <code>Learned Patterns</code> beside them. A pattern needs n&ge;2-3 runs or explicit human confirmation. Conflicts go to a human.</p>
+<p class="check"><b>Check:</b> memory files only grow; each pattern records its evidence count.</p></section>
+
+<section class="card" id="p7"><h2><span class="num">7</span>Empirical Evaluation and A/B Telemetry</h2>
+<p>Deterministic gates first, frozen suites and blind judges next, outcomes last. Record every verdict as JSONL with a schema and a cost cap. No change is called an improvement until a trial shows it; no claim without the file behind it.</p>
+<p class="check"><b>Check:</b> verdict log exists with a schema; improvement claims cite a trial.</p></section>
+
+<section class="card"><h2>Building an agent by these principles</h2>
+<ul>
+<li><code>description</code> states what the agent does and when to pick it (discovery metadata only).</li>
+<li><code>mode</code> is explicit: <code>subagent</code> for delegable workers, <code>primary</code> only for human-facing entry points.</li>
+<li>Permissions start with deny <code>edit "*"</code>, <code>shell "*"</code>, <code>subagent "*"</code>, then allow only owned folders and commands.</li>
+<li><code>model</code>, if set, is chosen by role cost class, not defaulted to flagship.</li>
+<li>The body names the single artifact it writes and the check that can fail.</li>
+<li>It reads only the files it needs and never grades its own output.</li>
+</ul></section>
+
+<section class="card"><h2>Sources these principles align with</h2>
+<div class="wrap" tabindex="0" role="region" aria-label="Sources table"><table>
+<thead><tr><th scope="col">Source</th><th scope="col">Key idea</th><th scope="col">Principles</th></tr></thead><tbody>
+<tr><td><a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview">Anthropic Agent Skills overview</a></td><td>Three-level progressive disclosure; evaluation-driven skill authoring</td><td>1, 6, 7</td></tr>
+<tr><td><a href="https://agentskills.io/specification">Agent Skills open standard</a></td><td>Portable skill folder format</td><td>1, 6</td></tr>
+<tr><td><a href="https://agents.md/">AGENTS.md</a></td><td>Lean "README for agents"</td><td>1, 2</td></tr>
+<tr><td><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a></td><td>Chain, route, parallelize, orchestrator-workers, evaluator-optimizer; start simple</td><td>3, 4, 7</td></tr>
+<tr><td><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering</a></td><td>Context rot, just-in-time retrieval, sub-agent isolation</td><td>1, 2</td></tr>
+<tr><td><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Multi-agent research system</a></td><td>Artifacts on filesystem, checkpoint/resume, LLM-as-judge plus human review</td><td>2, 3, 5, 7</td></tr>
+<tr><td><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing effective tools for agents</a></td><td>Tool interface design; evaluate tool changes</td><td>1, 4, 7</td></tr>
+<tr><td><a href="https://github.com/humanlayer/12-factor-agents">12-factor agents</a></td><td>Own prompts and control flow; unified state; small focused agents</td><td>2, 3, 6, 7</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2303.11366">Reflexion (2023)</a></td><td>Verbal reflection in episodic memory improves later trials</td><td>6</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2406.04692">Mixture-of-Agents (2024)</a></td><td>Layered agents using peers' outputs</td><td>4</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2406.18665">RouteLLM (2024)</a></td><td>Learned routing between strong and weak models</td><td>4</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2311.05772">ADaPT (2024)</a></td><td>As-needed recursive decomposition</td><td>5</td></tr>
+</tbody></table></div>
+<p class="check">Sources were read on 2026-12-16 from their project homes; anything not fetched was not verified.</p></section>
+</main>
+<footer><p class="check">Standalone page. No dependencies, no scripts. Source text: <code>PRINCIPLES.md</code> in the same folder.</p></footer>
+</body></html>
